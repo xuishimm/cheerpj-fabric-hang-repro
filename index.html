@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>CheerpJ Fabric Loader hang - minimal repro</title>
+	<script src="https://cjrtnc.leaningtech.com/4.3/loader.js"></script>
+</head>
+<body>
+	<p>Open devtools console. Boot hangs permanently right after
+		"Prepared 0 mixins in X sec" is logged - no further console output,
+		no further network requests, no error, no exit.</p>
+	<script>
+		async function run() {
+			console.log("Initializing CheerpJ...");
+
+			await cheerpjInit({
+				javaProperties: [
+					"-Dfabric.addMods=/app/jars/test-mod.jar",
+					"-Dfabric.gameDir=/files/rundir",
+				]
+			});
+
+			const classPath = [
+				"/app/jars/client.jar",
+				"/app/jars/fabric-loader.jar",
+				"/app/jars/libraries/asm-9.10.1.jar",
+				"/app/jars/libraries/asm-analysis-9.10.1.jar",
+				"/app/jars/libraries/asm-commons-9.10.1.jar",
+				"/app/jars/libraries/asm-tree-9.10.1.jar",
+				"/app/jars/libraries/asm-util-9.10.1.jar",
+				"/app/jars/libraries/authlib-2.1.28.jar",
+				"/app/jars/libraries/brigadier-1.0.17.jar",
+				"/app/jars/libraries/commons-codec-1.10.jar",
+				"/app/jars/libraries/commons-compress-1.8.1.jar",
+				"/app/jars/libraries/commons-io-2.5.jar",
+				"/app/jars/libraries/commons-lang3-3.5.jar",
+				"/app/jars/libraries/commons-logging-1.1.3.jar",
+				"/app/jars/libraries/datafixerupper-4.0.26.jar",
+				"/app/jars/libraries/fastutil-8.2.1.jar",
+				"/app/jars/libraries/gson-2.8.0.jar",
+				"/app/jars/libraries/guava-21.0.jar",
+				"/app/jars/libraries/httpclient-4.3.3.jar",
+				"/app/jars/libraries/httpcore-4.3.2.jar",
+				"/app/jars/libraries/icu4j-66.1.jar",
+				"/app/jars/libraries/intermediary-1.16.5.jar",
+				"/app/jars/libraries/java-objc-bridge-1.1.0-mmachina.1.jar",
+				"/app/jars/libraries/javabridge-1.0.22.jar",
+				"/app/jars/libraries/jna-4.4.0.jar",
+				"/app/jars/libraries/jopt-simple-5.0.3.jar",
+				"/app/jars/libraries/log4j-api-2.17.1.jar",
+				"/app/jars/libraries/log4j-core-2.17.1.jar",
+				"/app/jars/libraries/lwjgl-3.3.1-mmachina.1.jar",
+				"/app/jars/libraries/lwjgl-glfw-3.3.1-mmachina.1.jar",
+				"/app/jars/libraries/lwjgl-jemalloc-3.3.1-mmachina.1.jar",
+				"/app/jars/libraries/lwjgl-openal-3.3.1-mmachina.1.jar",
+				"/app/jars/libraries/lwjgl-opengl-3.3.1-mmachina.1.jar",
+				"/app/jars/libraries/lwjgl-stb-3.3.1-mmachina.1.jar",
+				"/app/jars/libraries/lwjgl-tinyfd-3.3.1-mmachina.1.jar",
+				"/app/jars/libraries/netty-all-4.1.25.Final.jar",
+				"/app/jars/libraries/oshi-core-1.1.jar",
+				"/app/jars/libraries/patchy-1.3.9.jar",
+				"/app/jars/libraries/platform-3.4.0.jar",
+				"/app/jars/libraries/sponge-mixin-0.17.3+mixin.0.8.7.jar",
+				"/app/jars/libraries/text2speech-1.11.3.jar",
+			].join(":");
+
+			const mainClass = "net.fabricmc.loader.impl.launch.knot.KnotClient";
+
+			const args = [
+				"--username", "Player",
+				"--version", "1.16.5",
+				"--gameDir", "/files/rundir",
+				"--assetsDir", "/files/rundir/assets",
+				"--assetIndex", "1.16",
+				"--uuid", "00000000000000000000000000000000",
+				"--accessToken", "0",
+				"--userType", "legacy",
+				"--versionType", "release"
+			];
+
+			console.log("Running " + mainClass + " with classpath " + classPath);
+			const exitCode = await cheerpjRunMain(mainClass, classPath, ...args);
+			console.log("Exited with code " + exitCode);
+		}
+
+		run().catch(function (err) {
+			console.error("JVM test failed:", err);
+		});
+	</script>
+</body>
+</html>
